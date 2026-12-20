@@ -1,95 +1,68 @@
-# Open AI Playground [DEMO](https://ai-ssue.vercel.app/)
+# Open AI Playground
 
-This repository is a personal project space to experiment with and showcase various implementations of OpenAI API, including a bug ticket generator and engineering CAD drawing PDF parser.
+A SvelteKit app exploring practical uses of the OpenAI API, focused on manufacturing and engineering workflows. Each tool sends structured prompts and validates the model's output against a Zod schema, so responses come back as typed data rather than free text.
 
-> **Note:** This project is currently in active development. The PDF parser does not currently work with Vercel (serverless environment). Please run locally for now with your own credentials to get that feature working.
+## Features
 
-## Key Features (In Development)
+### CAD Drawing Parser
 
-- CAD PDF Drawing Upload and Parsing
-  - Upload CAD PDF drawings through the UI
-  - Parse uploaded PDFs to extract text
-  - Use OpenAI API to extract key fields and suggest manufacturing steps
-- Bug Ticket Generator
-  - Submit issue summaries through the UI
-  - Automatically generate detailed bug tickets using the OpenAI API
-
-## Feature Previews
-
-### CAD PDF Drawing Upload and Parsing
+- Upload an engineering drawing PDF (or load the included demo drawing)
+- Extracts the drawing text with `pdf.js-extract`, then uses the OpenAI API to pull the **part number, description, and revision** from the title block
+- Suggests manufacturing operations (e.g. milling, laser cutting, galvanizing) based on the materials and details on the drawing
+- Displays the matching 3D STEP model in the browser with Three.js and `occt-import-js`, parsed in a web worker
 
 ![PDF Scanner](https://raw.githubusercontent.com/ubemacapuno/images-for-github-readme/main/pdf-scanner.webp)
 
 ### Bug Ticket Generator
 
+- Turns a short issue summary into a structured ticket: title, description, acceptance criteria, steps to reproduce, technical notes, priority, and labels
+- Tickets are saved to PocketBase and can be edited in place
+
 ![Ticket Generator](https://raw.githubusercontent.com/ubemacapuno/images-for-github-readme/main/ticket-generator.webp)
 
-## Current Status
+### Other tools
 
-Open AI Playground is in its early stages. Here's a rough overview of current MVP progress:
+- **CSV to TypeScript:** generates TypeScript types from the structure of an uploaded CSV
+- **Video summaries:** summarizes a YouTube video from its transcript
 
-- [x] Deploy a LIVE DEMO
-- [x] Project setup and configuration
-- [x] CAD PDF upload and parsing functionality
-- [x] Bug ticket generator implementation
-- [x] Google OAuth
-- [ ] User interface refinements/mobile
-- [ ] Error handling and input validation
-- [ ] Performance optimizations
+## Design notes
+
+- **Schema-validated output:** every OpenAI response is parsed against a Zod schema (`zodResponseFormat`), so malformed responses fail instead of reaching the UI
+- **Input limits:** requests are token-counted and rejected above 4,000 tokens
+- **Authentication:** Google OAuth through PocketBase; tools require a signed-in user
+- **Environment guards:** features that need a long-running server (like PDF parsing) are disabled in serverless production builds and run locally
+- **Testing:** Playwright end-to-end tests
 
 ## Stack
 
-- Frontend:
-  - [SvelteKit](https://kit.svelte.dev/)
-  - [Tailwind CSS](https://tailwindcss.com/)
-  - [shadcn-svelte](https://www.shadcn-svelte.com/)
-- Backend:
-  - [SvelteKit](https://kit.svelte.dev/)
-  - [OpenAI API](https://openai.com/api/)
-- Database:
-  - [PocketBase](https://pocketbase.io/)
+- **Frontend:** [SvelteKit](https://kit.svelte.dev/), [Tailwind CSS](https://tailwindcss.com/), [shadcn-svelte](https://www.shadcn-svelte.com/), [Three.js](https://threejs.org/)
+- **Backend:** SvelteKit server routes, [OpenAI API](https://openai.com/api/), [Zod](https://zod.dev/)
+- **Database & auth:** [PocketBase](https://pocketbase.io/)
 
-## Setup
+## Running locally
 
-1. Clone the repository:
+1. Clone the repository and install dependencies:
 
 ```sh
 git clone https://github.com/ubemacapuno/open-ai-playground.git
 cd open-ai-playground
-```
-
-2. Install dependencies:
-
-```sh
 pnpm install
 ```
 
-3. Set up environment variables:
-
-Create a `.env` file in the root directory and add the following:
+2. Create a `.env` file in the root directory:
 
 ```
-OPENAI_API_KEY=your_openai_api_key_here
+OPENAI_KEY=your_openai_api_key
 PUBLIC_POCKETBASE_URL=your_pocketbase_server_url
-GOOGLE_CLIENT_ID=example
-GOOGLE_CLIENT_SECRET=example
-VITE_ENVIRONMENT=environment-variable-here ('dev', 'prod')
+VITE_ENVIRONMENT=dev
 ```
 
-See the [official OpenAI API documentation](https://help.openai.com/en/articles/9186755-managing-your-work-in-the-api-platform-with-projects) for setting up an OpenAI API key.
+See the [OpenAI API documentation](https://help.openai.com/en/articles/9186755-managing-your-work-in-the-api-platform-with-projects) to create an API key, and the [PocketBase documentation](https://pocketbase.io/docs/) to set up the database. Google sign-in is configured as an OAuth2 provider in PocketBase.
 
-See the [official Pocketbase documentation](https://pocketbase.io/docs/) for setting up a database.
-
-4. Run the application:
+3. Start the dev server:
 
 ```sh
 pnpm run dev
 ```
 
-## Future Improvements
-
-Here are some exciting features I'd like to implement in the future:
-
-- CSV File Parsing: Support uploading and parsing CSV files to extract relevant information using the OpenAI API
-- Expanded Data Extraction: Extend capabilities to extract additional fields and support more document types beyond PDFs and CSVs.
-- Video summaries: Provide summaries given a YouTube video link
+Run the end-to-end tests with `pnpm run test:e2e`.
