@@ -1,7 +1,6 @@
 <script lang="ts">
 	const siteConfig = {
 		name: 'OpenAI Playground',
-		url: 'https://ai-ssue.vercel.app/',
 		description: 'Beautifully designed components built with Melt UI and Tailwind CSS.',
 		links: {
 			githubUser: 'https://github.com/ubemacapuno',
